@@ -1,8 +1,8 @@
 # Project State: lab-tests-over-time
 
 > **Last updated:** 2026-12-12
-> **Current phase:** polish
-> **Overall health:** green
+> **Current phase:** PAUSED at user request (PDF UI polish via OpenUI coder unfinished)
+> **Overall health:** green (repo clean at 8dbba48; 27 tests green; nothing half-applied)
 
 ---
 
@@ -33,8 +33,26 @@ practitioners, grounded in web research.
       visually page-by-page
 - [x] README (Phosphorus voice, plain language) + demo data + LICENSE
 
+### In Progress (paused)
+- [ ] PDF visual polish via the OpenUI coder (gemma-4-E4B + Serena on :8091):
+      two driver runs completed with ZERO on-disk changes. Round 1: model used
+      wrong replace_content argument names and the driver masked Serena's
+      {"error": ...}-in-200 responses as success (9 fake successes). Round 2:
+      driver surfaces errors (5 real tool errors), model still never landed an
+      edit before turn budget. Root cause of both: tool-argument precision.
+      RESUME OPTION A: round 3 driver with create_text_file full-file rewrite
+      (max_tokens 6000, file is ~330 lines) instead of regex replace_content.
+      RESUME OPTION B: Walker-side/Hermes direct edit of labtests/latex.py
+      (design brief is fully specified in
+      ~/.hermes/cache/scratch/openui_polish_driver.py SYSTEM prompt).
+      Driver + logs: ~/.hermes/cache/scratch/openui_polish_driver.py,
+      openui_polish_log.jsonl. Launch recipe: serena-openui-coder run_coder.sh
+      (CTX=8192 q4_0 KV, systemd-run --user --scope; SKIP its GDM stop), MCP
+      config sed'd from serena-openui-coder/config/serena.mcp.json.
+
 ### Not Started
-- [ ] GitHub remote (Walker creates repo and pushes `main`)
+- [ ] GitHub push (gh token invalid 2026-12-12; device-flow code expired
+      twice; re-issue when Walker is ready)
 
 ## 3. Architecture & Key Decisions
 | Decision | Rationale | Date |
@@ -50,8 +68,8 @@ practitioners, grounded in web research.
 - (none current)
 
 ## 5. Next Step (only ONE)
-> **Next:** create the GitHub repo and push `main` (Walker's step), then try it
-> on real (de-identified) data.
+> **Next:** resume the PDF polish — option A (OpenUI coder round 3 with
+> create_text_file rewrite) or option B (direct edit), per the paused note above.
 
 ## 6. Environment & Tooling Notes
 - Runtime: `.venv` (Python 3.10; matplotlib 3.10.9, numpy 2.2.6, pytest)
