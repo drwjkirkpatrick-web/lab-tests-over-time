@@ -1,8 +1,8 @@
 # Project State: lab-tests-over-time
 
 > **Last updated:** 2026-12-12
-> **Current phase:** PAUSED at user request (PDF UI polish via OpenUI coder unfinished)
-> **Overall health:** green (repo clean at 8dbba48; 27 tests green; nothing half-applied)
+> **Current phase:** PAUSED at user request (PDF UI polish via OpenUI coder unfinished); optimal-range settings feature complete
+> **Overall health:** green (37 tests green; nothing half-applied)
 
 ---
 
@@ -32,6 +32,27 @@ practitioners, grounded in web research.
 - [x] 27 tests green; demo report (22 analytes, 132 points, 13 pages) verified
       visually page-by-page
 - [x] README (Phosphorus voice, plain language) + demo data + LICENSE
+- [x] Optimal-range settings (2026-12-12, session 3): Walker's form (US +
+      international sheets) OCR-verified via full-page + 2.5x band + 3x
+      targeted crops; all 53 rows cross-validated US↔SI with the form's own
+      conversion factors (which match the researched registry factors);
+      incorporated as data/optimal_ranges.json — 52 analytes, FTI/T-7 row
+      excluded by decision; archived transcription:
+      ~/.hermes/cache/scratch/walker_form_verified.json
+- [x] Registry.load_optimal() overlay (frozen-dataclass replace; unknown ids,
+      inverted/empty/non-numeric bands rejected at load); Analyte.optimal_us +
+      optimal_for(sex); blue dashed optimal bands in grid plots; Optimal
+      column + band legend in the PDF; CLI --optimal flag (default
+      data/optimal_ranges.json; 'none' disables)
+- [x] t3_uptake analyte added to Endocrine (LabCorp 24-39% / MLabs 22-37%
+      grounded; form optimal 27-37%) → 131 analytes total
+- [x] Discrepancy decisions (Walker, 2026-12-12): cholesterol opt 150-200
+      (tightened from form's 150-220); TSH opt 0.5-2.5 (form printed 2.0-4.4);
+      FTI/T-7 excluded (form's printed optimal 6.0-11.0 impossible vs its own
+      ref 1.2-4.9); US sheet wins for BUN/Cr 10-16 and A/G 1.4-2.1
+- [x] 10 new tests (tests/test_optimal.py) → 37 total green; demo report
+      regenerated and vision-verified (Optimal column, green typical + blue
+      dashed optimal bands, legend footnote, no layout breakage)
 
 ### In Progress (paused)
 - [ ] PDF visual polish via the OpenUI coder (gemma-4-E4B + Serena on :8091):
@@ -52,7 +73,8 @@ practitioners, grounded in web research.
 
 ### Not Started
 - [ ] GitHub push (gh token invalid 2026-12-12; device-flow code expired
-      twice; re-issue when Walker is ready)
+      twice; re-issue when Walker is ready) — the optimal-settings commit
+      waits in the push queue with everything else
 
 ## 3. Architecture & Key Decisions
 | Decision | Rationale | Date |
@@ -63,6 +85,8 @@ practitioners, grounded in web research.
 | Enzymes: US U/L, SI U/L (factor 1), formal µkat/L ×0.01667 in note | international labs report U/L in practice | 2026-12-12 |
 | One-sided reference bands (low or high None) | many cutoffs are single-ended (LDL <100) | 2026-12-12 |
 | HbA1c via IFCC Master Equation `special="hba1c"` | % → mmol/mol is not a factor | 2026-12-12 |
+| Optimal ranges = JSON settings overlay (data/optimal_ranges.json), US canonical, SI computed | researched typical data and practitioner preference stay separable; same drift-proof pattern | 2026-12-12 |
+| Form's REF column not imported; only OPTIMAL values | standard-lab refs vary by lab; registry keeps researched typicals | 2026-12-12 |
 
 ## 4. Blockers & Risks
 - (none current)
@@ -73,12 +97,18 @@ practitioners, grounded in web research.
 
 ## 6. Environment & Tooling Notes
 - Runtime: `.venv` (Python 3.10; matplotlib 3.10.9, numpy 2.2.6, pytest)
-- Run tests: `.venv/bin/python -m pytest -q` (unpiped; exit code is real)
-- Factor audit: `.venv/bin/python scripts/spot_check_factors.py`
+- Run tests: `env -u PYTHONPATH .venv/bin/python -m pytest -q` (unpiped; exit
+  code is real; the Hermes session PYTHONPATH leaks a 3.14 numpy into this
+  3.10 venv — always unset it)
+- Factor audit: `env -u PYTHONPATH .venv/bin/python scripts/spot_check_factors.py`
 - PDF: pdflatex ×2 passes (longtable); geometry landscape a4paper
 - Data files: `data/*.json`; demo data regenerated via
   `scripts/make_demo_data.py` (synthetic, seeded)
-- Report: `.venv/bin/python -m labtests.cli report data/demo_patient.json --out out/report`
+- Report: `env -u PYTHONPATH .venv/bin/python -m labtests.cli report
+  data/demo_patient.json --out out/report` (auto-loads
+  data/optimal_ranges.json; `--optimal none` disables)
+- Settings: edit `data/optimal_ranges.json` (flat = any adult, M/F nested =
+  sex-specific, missing bound = open end); loader validates ids and bands
 
 ## 7. Recent Session Log
 - 2026-12-12 (session 1): researched labs/units, built core + tests + Lipids
@@ -86,7 +116,16 @@ practitioners, grounded in web research.
 - 2026-12-12 (session 2): integrated 6 subagent panels (130 analytes), factor
   audit + c_peptide fix, Unicode/figure-height PDF fixes, vision-verified the
   report, README + demo data, final commit.
+- 2026-12-12 (session 3): incorporated Walker's optimal ranges from form
+  photos (OCR-verified, factor cross-validated), resolved 5 discrepancies
+  with Walker (FTI/T-7 excluded, cholesterol 150-200, TSH 0.5-2.5, US sheet
+  wins ratios), built settings overlay + plot/report/CLI wiring, added
+  t3_uptake (131 analytes), 37 tests green, demo report vision-verified,
+  README + state updated.
 
 ## 8. References
 - Exemplar panel: `labtests/panels/lipids.py`
+- Optimal settings: `data/optimal_ranges.json` (every decision documented in
+  its `_meta` block)
+- Verified form transcription (scratch): `~/.hermes/cache/scratch/walker_form_verified.json`
 - Local cross-check: `~/.hermes/skills/blood-chemistry-analysis/data/seed_markers.json`

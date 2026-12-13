@@ -61,6 +61,7 @@ class Analyte:
     note: str = ""                       # unit/conversion caveats (never diagnostic)
     sources: Tuple[str, ...] = ()        # URLs consulted for units/ranges
     special: Optional[str] = None        # named formula conversion (convert.py)
+    optimal_us: Tuple[RefRange, ...] = ()  # practitioner-chosen optimal band (US units)
 
     @property
     def si_to_us(self) -> float:
@@ -69,6 +70,21 @@ class Analyte:
     def ref_for(self, sex: Optional[str]) -> Optional[RefRange]:
         """Best typical range for this sex: exact match beats generic."""
         candidates = [r for r in self.ref_us if r.matches(sex)]
+        if not candidates:
+            return None
+        for r in candidates:
+            if r.sex == sex:
+                return r
+        return candidates[0]
+
+    def optimal_for(self, sex: Optional[str]) -> Optional[RefRange]:
+        """Best optimal range for this sex; None when no settings are loaded.
+
+        Same precedence as ``ref_for``: an exact sex match beats a generic
+        band. Optimal ranges are *not* diagnostic targets -- they are the
+        practitioner's preferred settings (see data/optimal_ranges.json).
+        """
+        candidates = [r for r in self.optimal_us if r.matches(sex)]
         if not candidates:
             return None
         for r in candidates:

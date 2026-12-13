@@ -6,6 +6,7 @@ out/
 build/
 dist/
 *.egg-info/
+.serena/
 
 # LaTeX build artifacts
 *.aux

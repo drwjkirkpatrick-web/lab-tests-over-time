@@ -11,11 +11,14 @@ from __future__ import annotations
 
 import difflib
 import importlib
+import json
 import pkgutil
+from dataclasses import replace
+from pathlib import Path
 
 import labtests.panels
 from labtests.convert import SPECIAL
-from labtests.model import Analyte
+from labtests.model import Analyte, RefRange
 
 
 class RegistryError(Exception):
@@ -81,6 +84,85 @@ class Registry:
     def count(self) -> int:
         return len(self._by_id)
 
+    # -- optimal-range settings overlay -------------------------------------
+
+    def load_optimal(self, path) -> int:
+        """Overlay practitioner optimal ranges from a JSON settings file.
+
+        WHY an overlay file: researched typical ranges and practitioner-chosen
+        optimal targets are different kinds of truth. Panel modules stay pure
+        research data; this file is user settings in US units only. SI values
+        are computed on demand from the same factors, so the two systems can
+        never drift apart.
+
+        Shape (a missing bound is open-ended; M/F make it sex-specific)::
+
+            {"optimal": {"glucose": {"low": 80, "high": 100},
+                         "uric_acid": {"M": {"low": 3.5, "high": 5.9},
+                                       "F": {"low": 3.0, "high": 5.5}},
+                         "ldl_c": {"high": 120}}}
+
+        Returns how many analytes received an optimal band.
+        """
+        path = Path(path)
+        try:
+            data = json.loads(path.read_text())
+        except (OSError, json.JSONDecodeError) as e:
+            raise RegistryError(f"{path}: cannot read optimal settings ({e})")
+        entries = data.get("optimal")
+        if not isinstance(entries, dict):
+            raise RegistryError(f"{path}: expected an 'optimal' object")
+        applied = 0
+        for key, spec in entries.items():
+            try:
+                analyte = self.get(key)
+            except KeyError as e:
+                raise RegistryError(f"{path}: {e}")
+            ranges = []
+            for sex, bounds in self._optimal_bounds(str(key), spec):
+                for side in ("low", "high"):
+                    v = bounds.get(side)
+                    if v is None:
+                        continue
+                    try:
+                        float(v)
+                    except (TypeError, ValueError):
+                        raise RegistryError(
+                            f"{path}: optimal/{key}: {side}={v!r} is not a number"
+                        )
+                if bounds.get("low") is None and bounds.get("high") is None:
+                    raise RegistryError(f"{path}: optimal/{key}: at least one bound required")
+                lo_v, hi_v = bounds.get("low"), bounds.get("high")
+                if lo_v is not None and hi_v is not None and float(lo_v) >= float(hi_v):
+                    raise RegistryError(
+                        f"{path}: optimal/{key}: inverted range {lo_v}-{hi_v}"
+                    )
+                ranges.append(
+                    RefRange(low=bounds.get("low"), high=bounds.get("high"), sex=sex)
+                )
+            self._by_id[analyte.id] = replace(analyte, optimal_us=tuple(ranges))
+            applied += 1
+        return applied
+
+    @staticmethod
+    def _optimal_bounds(key: str, spec) -> list:
+        """Normalize a settings entry to [(sex_or_None, bounds_dict), ...]."""
+        if not isinstance(spec, dict):
+            raise RegistryError(f"optimal/{key}: expected an object, got {spec!r}")
+        if "M" in spec or "F" in spec:
+            out = []
+            for sex in ("M", "F"):
+                bounds = spec.get(sex)
+                if bounds is None:
+                    continue
+                if not isinstance(bounds, dict):
+                    raise RegistryError(f"optimal/{key}/{sex}: expected an object")
+                out.append((sex, bounds))
+            if not out:
+                raise RegistryError(f"optimal/{key}: sex-specific entry with no M/F bounds")
+            return out
+        return [(None, spec)]
+
     # -- validation (used by tests) ----------------------------------------
 
     def validate(self) -> list:
@@ -97,6 +179,11 @@ class Registry:
             for r in a.ref_us:
                 if r.low is not None and r.high is not None and r.low >= r.high:
                     problems.append(f"{where} inverted reference range {r}")
+            for r in a.optimal_us:
+                if r.low is not None and r.high is not None and r.low >= r.high:
+                    problems.append(f"{where} inverted optimal range {r}")
+                if r.low is None and r.high is None:
+                    problems.append(f"{where} optimal range with no bounds {r}")
             if a.special and a.special not in SPECIAL:
                 problems.append(f"{where} unknown special conversion {a.special!r}")
         return problems

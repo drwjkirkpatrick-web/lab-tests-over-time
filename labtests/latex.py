@@ -130,13 +130,15 @@ def generate_report(ds: Dataset, registry: Registry, fig_paths: dict, mode: str 
     # -- summary table -------------------------------------------------------
     a(r"\section*{Summary: latest result per analyte (both unit systems)}")
     a(r"{\small")
-    a(r"\begin{longtable}{llllllr}")
+    a(r"\begin{longtable}{lllllllr}")
     a(r"\toprule")
-    a(r"Panel & Analyte & Latest & US value & SI value & Typical range & Points \\")
+    a(r"Panel & Analyte & Latest & US value & SI value & Typical range & Optimal & Points \\")
     a(r"\midrule\endhead")
     for analyte, latest, prev in _latest_per_analyte(ds, registry):
         r = analyte.ref_for(ds.sex)
         rng = _esc(r.label(analyte.us_unit)) if r else "--"
+        o = analyte.optimal_for(ds.sex)
+        opt = _esc(o.label(analyte.us_unit)) if o else "--"
         change = ""
         if prev is not None:
             change = f"{latest.value - prev.value:+g}"
@@ -144,7 +146,7 @@ def generate_report(ds: Dataset, registry: Registry, fig_paths: dict, mode: str 
             rf"{_esc(analyte.panel)} & {_esc(analyte.name)} & {latest.date} & "
             rf"{_fmt(latest.value)} {_esc(analyte.us_unit)} & "
             rf"{_fmt(to_si(analyte, latest.value))} {_esc(analyte.si_unit)} & "
-            rf"{rng} & {len(ds.by_analyte()[analyte.id])} \\"
+            rf"{rng} & {opt} & {len(ds.by_analyte()[analyte.id])} \\"
         )
         if change:
             a(rf"\multicolumn{{4}}{{r}}{{\footnotesize\itshape change vs previous draw: {change} {_esc(analyte.us_unit)}}} \\")
@@ -153,6 +155,11 @@ def generate_report(ds: Dataset, registry: Registry, fig_paths: dict, mode: str 
 
     # -- charts ---------------------------------------------------------------
     a(r"\section*{Timelines}")
+    a(
+        r"\noindent\footnotesize Green band: typical adult range. "
+        r"Blue dashed band: practitioner optimal range (loaded from settings, "
+        r"when available). Not diagnostic."
+    )
     for panel, fig_path in sorted(fig_paths.items()):
         a(rf"\subsection*{{{_esc(panel)}}}")
         rel = Path(fig_path).name

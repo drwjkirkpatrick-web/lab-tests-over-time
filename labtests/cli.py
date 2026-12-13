@@ -27,6 +27,27 @@ from labtests.loader import Dataset, LoaderError, load, save
 from labtests.plot import build_figures, save_figures
 from labtests.registry import Registry, RegistryError
 
+DEFAULT_OPTIMAL = "data/optimal_ranges.json"
+
+
+def _registry(args) -> Registry:
+    """Registry with practitioner optimal ranges overlaid, when available.
+
+    Pass ``--optimal none`` to build figures/reports with typical ranges only;
+    pass a path to use a different settings file.
+    """
+    reg = Registry()
+    path = getattr(args, "optimal", DEFAULT_OPTIMAL)
+    if path == "none":
+        return reg
+    p = Path(path)
+    if not p.exists():
+        print(f"note: no optimal settings at {p} (typical ranges only)", file=sys.stderr)
+        return reg
+    n = reg.load_optimal(p)
+    print(f"note: optimal ranges loaded for {n} analytes from {p}", file=sys.stderr)
+    return reg
+
 
 def _cmd_init(args) -> int:
     path = Path(args.file)
@@ -82,7 +103,7 @@ def _cmd_list(args) -> int:
 
 
 def _cmd_convert(args) -> int:
-    reg = Registry()
+    reg = _registry(args)
     analyte = reg.get(args.analyte)
     side = unit_side(analyte, args.unit or "us")
     if side == "us":
@@ -97,6 +118,9 @@ def _cmd_convert(args) -> int:
     r = analyte.ref_for(None)
     if r:
         print(f"  typical adult range: {r.label(analyte.us_unit)}")
+    o = analyte.optimal_for(None)
+    if o:
+        print(f"  optimal range (settings): {o.label(analyte.us_unit)}")
     if analyte.note:
         print(f"  note: {analyte.note}")
     return 0
@@ -114,7 +138,7 @@ def _cmd_panels(args) -> int:
 
 def _cmd_plot(args) -> int:
     ds = load(args.file)
-    figures, warnings = build_figures(ds, Registry(), mode=args.mode)
+    figures, warnings = build_figures(ds, _registry(args), mode=args.mode)
     if not figures:
         print("no data to plot")
         return 0
@@ -128,7 +152,7 @@ def _cmd_plot(args) -> int:
 
 def _cmd_report(args) -> int:
     ds = load(args.file)
-    registry = Registry()
+    registry = _registry(args)
     figures, warnings = build_figures(ds, registry, mode=args.mode)
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -150,6 +174,11 @@ def build_parser() -> argparse.ArgumentParser:
         description="Blood-test timelines: US/SI conversion, point editing, LaTeX PDF reports. NOT DIAGNOSTIC.",
     )
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    p.add_argument(
+        "--optimal",
+        default=DEFAULT_OPTIMAL,
+        help="optimal-range settings file ('none' disables; default: %(default)s)",
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sp = sub.add_parser("init", help="create a new data file")

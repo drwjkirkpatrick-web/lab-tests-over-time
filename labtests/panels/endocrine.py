@@ -27,6 +27,8 @@ _MAYO_FFTFT = "https://www.mayocliniclabs.com/test-catalog/Overview/75751"
 _MAYO_IGF1S = "https://www.mayocliniclabs.com/test-catalog/Overview/623571"
 _MAYO_AMH = "https://www.mayocliniclabs.com/test-catalog/Overview/608824"
 _LABCORP_TSH = "https://www.labcorp.com/tests/004259/thyroid-stimulating-hormone-tsh"
+_LABCORP_T3U = "https://www.labcorp.com/tests/001156/t3-uptake"
+_MLABS_T3U = "https://mlabs.umich.edu/tests/t3-triiodothyronine-uptake"
 _LABCORP_INSULIN = "https://www.labcorp.com/tests/004333/insulin"
 _LABCORP_CPEPTIDE = "https://www.labcorp.com/tests/010108/c-peptide"
 _IFCC_HBA1C = "http://ifcchba1c.org/GeneralInformation.aspx?I=8"
@@ -78,6 +80,24 @@ ANALYTES = (
              "12.9). Sex-specific ranges per Medscape/Mosby; AccessMedicine lists "
              "5.5-12.5 µg/dL for any adult.",
         sources=(_QUEST_SI, _MEDSCAPE_LABS, _ACCMED),
+    ),
+    Analyte(
+        id="t3_uptake",
+        name="T-3 Uptake (Thyroid Hormone-Binding Ratio)",
+        panel="Endocrine",
+        us_unit="%",
+        si_unit="fraction",
+        us_to_si=0.01,
+        ref_us=(RefRange(low=22.0, high=39.0),),
+        aliases=("t3u", "t-3 uptake", "t3 uptake", "t3u%", "thbr",
+                 "thyroid hormone-binding ratio", "resin uptake"),
+        note="Not a serum T3 level: this estimates unoccupied thyroxine-binding "
+             "sites (an indirect TBG measure), reported as % in practice and as "
+             "a fraction on the SI side (factor 0.01). Range spans the published "
+             "adult intervals: LabCorp 24-39%, MLabs 22-37%, HealthLab 22-35%; "
+             "22-39 covers the union and matches the practitioner form. The "
+             "derived FTI (T-7) index is intentionally NOT part of this project.",
+        sources=(_LABCORP_T3U, _MLABS_T3U),
     ),
     Analyte(
         id="free_t3",

@@ -75,6 +75,24 @@ def _ref_band(ax, analyte, sex, series_values):
     ax.axhspan(lo, hi, color="#7fbf7f", alpha=0.15, zorder=0)
 
 
+def _optimal_band(ax, analyte, sex, series_values):
+    """Draw the practitioner optimal band (blue, dashed edges) if loaded.
+
+    One-sided optimal bands extend to the data exactly like ``_ref_band`` so a
+    cutoff such as 'LDL < 120 optimal' still reads as a ceiling line.
+    """
+    o = analyte.optimal_for(sex)
+    if o is None or (o.low is None and o.high is None):
+        return
+    vmin = min(series_values) if series_values else 0.0
+    vmax = max(series_values) if series_values else 1.0
+    lo = o.low if o.low is not None else min(0.0, vmin)
+    hi = o.high if o.high is not None else (vmax * 1.15 if vmax > 0 else 1.0)
+    ax.axhspan(lo, hi, color="#2c7bb6", alpha=0.18, zorder=0)
+    ax.axhline(lo, color="#2c7bb6", linewidth=0.7, linestyle="--", alpha=0.7, zorder=1)
+    ax.axhline(hi, color="#2c7bb6", linewidth=0.7, linestyle="--", alpha=0.7, zorder=1)
+
+
 def _grid_figure(ds: Dataset, registry: Registry, panel: str, series_map: dict):
     n = len(series_map)
     # WHY capped: a landscape A4 page has only ~18 cm of text height; a taller
@@ -98,6 +116,7 @@ def _grid_figure(ds: Dataset, registry: Registry, panel: str, series_map: dict):
         dates = [d for d, _ in series]
         values = [v for _, v in series]
         _ref_band(ax, analyte, ds.sex, values)
+        _optimal_band(ax, analyte, ds.sex, values)
         if len(series) > 1:
             ax.plot(dates, values, marker="o", markersize=4, linewidth=1.4, zorder=3)
         else:
