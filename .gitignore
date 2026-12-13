@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+out/
+build/
+dist/
+*.egg-info/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.toc
+*.out
+*.synctex.gz
+
+# Your real patient data belongs outside git; demo data IS committed.
+data/*.local.json

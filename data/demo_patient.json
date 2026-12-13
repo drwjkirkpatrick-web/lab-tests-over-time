@@ -1,0 +1,186 @@
+{
+  "title": "Demo Patient (synthetic data -- not a real person)",
+  "sex": "M",
+  "points": [
+    {
+      "date": "2024-01-15",
+      "analyte": "apo_b",
+      "value": 65.157
+    },
+    {
+      "date": "2024-01-15",
+      "analyte": "hdl_c",
+      "value": 47.709
+    },
+    {
+      "date": "2024-01-15",
+      "analyte": "ldl_c",
+      "value": 70.909
+    },
+    {
+      "date": "2024-01-15",
+      "analyte": "lpa",
+      "value": 55.113
+    },
+    {
+      "date": "2024-01-15",
+      "analyte": "total_cholesterol",
+      "value": 140.837
+    },
+    {
+      "date": "2024-01-15",
+      "analyte": "triglycerides",
+      "value": 105.298
+    },
+    {
+      "date": "2024-04-15",
+      "analyte": "apo_b",
+      "value": 62.941
+    },
+    {
+      "date": "2024-04-15",
+      "analyte": "hdl_c",
+      "value": 52.875
+    },
+    {
+      "date": "2024-04-15",
+      "analyte": "ldl_c",
+      "value": 72.091
+    },
+    {
+      "date": "2024-04-15",
+      "analyte": "lpa",
+      "value": 54.543
+    },
+    {
+      "date": "2024-04-15",
+      "analyte": "total_cholesterol",
+      "value": 145.619
+    },
+    {
+      "date": "2024-04-15",
+      "analyte": "triglycerides",
+      "value": 97.931
+    },
+    {
+      "date": "2024-07-15",
+      "analyte": "apo_b",
+      "value": 63.524
+    },
+    {
+      "date": "2024-07-15",
+      "analyte": "hdl_c",
+      "value": 53.252
+    },
+    {
+      "date": "2024-07-15",
+      "analyte": "ldl_c",
+      "value": 67.239
+    },
+    {
+      "date": "2024-07-15",
+      "analyte": "lpa",
+      "value": 53.168
+    },
+    {
+      "date": "2024-07-15",
+      "analyte": "total_cholesterol",
+      "value": 138.879
+    },
+    {
+      "date": "2024-07-15",
+      "analyte": "triglycerides",
+      "value": 96.858
+    },
+    {
+      "date": "2024-10-15",
+      "analyte": "apo_b",
+      "value": 62.459
+    },
+    {
+      "date": "2024-10-15",
+      "analyte": "hdl_c",
+      "value": 52.162
+    },
+    {
+      "date": "2024-10-15",
+      "analyte": "ldl_c",
+      "value": 68.744
+    },
+    {
+      "date": "2024-10-15",
+      "analyte": "lpa",
+      "value": 51.914
+    },
+    {
+      "date": "2024-10-15",
+      "analyte": "total_cholesterol",
+      "value": 139.15
+    },
+    {
+      "date": "2024-10-15",
+      "analyte": "triglycerides",
+      "value": 94.957
+    },
+    {
+      "date": "2025-01-15",
+      "analyte": "apo_b",
+      "value": 63.304
+    },
+    {
+      "date": "2025-01-15",
+      "analyte": "hdl_c",
+      "value": 52.435
+    },
+    {
+      "date": "2025-01-15",
+      "analyte": "ldl_c",
+      "value": 67.295
+    },
+    {
+      "date": "2025-01-15",
+      "analyte": "lpa",
+      "value": 49.294
+    },
+    {
+      "date": "2025-01-15",
+      "analyte": "total_cholesterol",
+      "value": 139.943
+    },
+    {
+      "date": "2025-01-15",
+      "analyte": "triglycerides",
+      "value": 90.288
+    },
+    {
+      "date": "2025-04-15",
+      "analyte": "apo_b",
+      "value": 61.832
+    },
+    {
+      "date": "2025-04-15",
+      "analyte": "hdl_c",
+      "value": 50.609
+    },
+    {
+      "date": "2025-04-15",
+      "analyte": "ldl_c",
+      "value": 72.368
+    },
+    {
+      "date": "2025-04-15",
+      "analyte": "lpa",
+      "value": 48.286
+    },
+    {
+      "date": "2025-04-15",
+      "analyte": "total_cholesterol",
+      "value": 133.985
+    },
+    {
+      "date": "2025-04-15",
+      "analyte": "triglycerides",
+      "value": 92.399
+    }
+  ]
+}

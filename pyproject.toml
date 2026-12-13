@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lab-tests-over-time"
+version = "0.1.0"
+description = "Visualize common blood tests over time: US/international unit conversion, point editing, multi-curve timelines, landscape LaTeX PDF output. Not diagnostic."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Walker Kirkpatrick" }]
+keywords = ["blood tests", "lab results", "timeline", "SI units", "LaTeX"]
+dependencies = ["matplotlib>=3.5"]
+
+[project.scripts]
+labtests = "labtests.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["labtests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
