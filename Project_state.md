@@ -72,9 +72,7 @@ practitioners, grounded in web research.
       config sed'd from serena-openui-coder/config/serena.mcp.json.
 
 ### Not Started
-- [ ] GitHub push (gh token invalid 2026-12-12; device-flow code expired
-      twice; re-issue when Walker is ready) — the optimal-settings commit
-      waits in the push queue with everything else
+- (none — repo pushed through ec2a0cc to origin main, 2026-12-12; gh token/SSH alias restored)
 
 ## 3. Architecture & Key Decisions
 | Decision | Rationale | Date |
@@ -121,7 +119,7 @@ practitioners, grounded in web research.
   with Walker (FTI/T-7 excluded, cholesterol 150-200, TSH 0.5-2.5, US sheet
   wins ratios), built settings overlay + plot/report/CLI wiring, added
   t3_uptake (131 analytes), 37 tests green, demo report vision-verified,
-  README + state updated.
+  README + state updated; pushed ec2a0cc to origin main (gh token restored).
 
 ## 8. References
 - Exemplar panel: `labtests/panels/lipids.py`
