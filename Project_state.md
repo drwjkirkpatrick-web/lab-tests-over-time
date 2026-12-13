@@ -1,7 +1,7 @@
 # Project State: lab-tests-over-time
 
 > **Last updated:** 2026-12-12
-> **Current phase:** build
+> **Current phase:** polish
 > **Overall health:** green
 
 ---
@@ -20,17 +20,21 @@ practitioners, grounded in web research.
       dynamic panel registry, JSON loader/editor, matplotlib plotting
       (grid + normalized overlay), landscape LaTeX report, CLI
 - [x] Researched Lipids exemplar panel (11 analytes)
-- [x] 26 tests green, incl. full pdflatex compile of a report
-
-### In Progress
-- [ ] 6 panel data files researched + written by subagents (one file each):
-      cbc, chemistry, endocrine, nutrients, inflammation_coag, iron
-      (~119 analytes; total target ~130)
+- [x] 6 panel data files by subagents (one file each): CBC 22, Chemistry 34,
+      Endocrine 23, Nutrients & Trace Metals 20, Inflammation & Coagulation 13,
+      Iron Studies 7 → 130 analytes total, every one with source URLs
+- [x] Integration: full registry validation clean; independent factor audit
+      (scripts/spot_check_factors.py: 126 factors + 14 probes all match
+      published tables); c_peptide standardized to Endocrine Society 0.331
+- [x] PDF pipeline fixes: Unicode-safe LaTeX escaping (µ, ×, ×10⁹ superscripts),
+      figure-height cap + width/height/keepaspectratio so charts always fit
+      landscape pages; grid bug fixed (axes.flat, not axes[0] row)
+- [x] 27 tests green; demo report (22 analytes, 132 points, 13 pages) verified
+      visually page-by-page
+- [x] README (Phosphorus voice, plain language) + demo data + LICENSE
 
 ### Not Started
-- [ ] Integration: full registry validation, spot-check conversions, demo data
-- [ ] Final README (Phosphorus voice, plain language) + commit
-- [ ] GitHub remote (Walker creates/pushes)
+- [ ] GitHub remote (Walker creates repo and pushes `main`)
 
 ## 3. Architecture & Key Decisions
 | Decision | Rationale | Date |
@@ -43,24 +47,27 @@ practitioners, grounded in web research.
 | HbA1c via IFCC Master Equation `special="hba1c"` | % → mmol/mol is not a factor | 2026-12-12 |
 
 ## 4. Blockers & Risks
-- **Risk:** subagent-sourced factors/ranges could be wrong → every analyte
-  requires ≥1 source URL; parent spot-checks; `Registry.validate()` in tests.
-- **Risk:** alias collisions across panels → registry raises on collision;
-  children run `pytest tests/test_registry.py`.
+- (none current)
 
 ## 5. Next Step (only ONE)
-> **Next:** dispatch the 6 panel subagents, then integrate and validate.
+> **Next:** create the GitHub repo and push `main` (Walker's step), then try it
+> on real (de-identified) data.
 
 ## 6. Environment & Tooling Notes
 - Runtime: `.venv` (Python 3.10; matplotlib 3.10.9, numpy 2.2.6, pytest)
 - Run tests: `.venv/bin/python -m pytest -q` (unpiped; exit code is real)
-- PDF: pdflatex x2 passes (longtable); geometry landscape a4paper
+- Factor audit: `.venv/bin/python scripts/spot_check_factors.py`
+- PDF: pdflatex ×2 passes (longtable); geometry landscape a4paper
 - Data files: `data/*.json`; demo data regenerated via
   `scripts/make_demo_data.py` (synthetic, seeded)
+- Report: `.venv/bin/python -m labtests.cli report data/demo_patient.json --out out/report`
 
 ## 7. Recent Session Log
-- 2026-12-12: researched labs/units, built core + tests (26 green) + Lipids
-  exemplar; committed; dispatched 6 panel subagents.
+- 2026-12-12 (session 1): researched labs/units, built core + tests + Lipids
+  exemplar, committed; dispatched 6 panel subagents.
+- 2026-12-12 (session 2): integrated 6 subagent panels (130 analytes), factor
+  audit + c_peptide fix, Unicode/figure-height PDF fixes, vision-verified the
+  report, README + demo data, final commit.
 
 ## 8. References
 - Exemplar panel: `labtests/panels/lipids.py`

@@ -33,6 +33,33 @@ _SPECIALS = {
     "\\": r"\textbackslash{}",
 }
 
+# WHY: panel data carries real Unicode (µ, ×, ×10⁹/L superscripts, –, →),
+# and pdfTeX is NOT a Unicode engine -- unescaped characters abort the build.
+_UNICODE_MAP = {
+    "⁰": r"\textsuperscript{0}",
+    "¹": r"\textsuperscript{1}",
+    "²": r"\textsuperscript{2}",
+    "³": r"\textsuperscript{3}",
+    "⁴": r"\textsuperscript{4}",
+    "⁵": r"\textsuperscript{5}",
+    "⁶": r"\textsuperscript{6}",
+    "⁷": r"\textsuperscript{7}",
+    "⁸": r"\textsuperscript{8}",
+    "⁹": r"\textsuperscript{9}",
+    "µ": r"\textmu{}",
+    "×": r"$\times$",
+    "→": r"$\rightarrow$",
+    "−": "-",
+    "–": "--",
+    "—": "---",
+    "≥": r"$\geq$",
+    "≤": r"$\leq$",
+    "≠": r"$\neq$",
+    "≈": r"$\approx$",
+    "°": r"\textdegree{}",
+}
+_SPECIALS.update(_UNICODE_MAP)
+
 
 def _esc(text) -> str:
     out = []
@@ -65,6 +92,8 @@ def generate_report(ds: Dataset, registry: Registry, fig_paths: dict, mode: str 
 
     a(r"\documentclass[10pt]{article}")
     a(r"\usepackage[landscape,margin=1.5cm,a4paper]{geometry}")
+    a(r"\usepackage[T1]{fontenc}")
+    a(r"\usepackage{textcomp}")  # \textmu and friends for Unicode units
     a(r"\usepackage{graphicx}")
     a(r"\usepackage{booktabs}")
     a(r"\usepackage{longtable}")
@@ -127,7 +156,9 @@ def generate_report(ds: Dataset, registry: Registry, fig_paths: dict, mode: str 
     for panel, fig_path in sorted(fig_paths.items()):
         a(rf"\subsection*{{{_esc(panel)}}}")
         rel = Path(fig_path).name
-        a(r"\includegraphics[width=\textwidth,keepaspectratio]{" + rel + "}")
+        # WHY both constraints + keepaspectratio: scales the image to the
+        # smaller of the two limits so any figure fits the landscape page.
+        a(r"\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{" + rel + "}")
         a(r"\clearpage")
 
     # -- appendix: all points --------------------------------------------------

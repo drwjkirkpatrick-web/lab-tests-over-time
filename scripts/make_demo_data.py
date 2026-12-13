@@ -25,9 +25,9 @@ DATES = ["2024-01-15", "2024-04-15", "2024-07-15", "2024-10-15", "2025-01-15", "
 # Analyte ids that make a good demo story (exists in every panel once built).
 PREFERRED = [
     "total_cholesterol", "ldl_c", "hdl_c", "triglycerides", "apo_b", "lpa",
-    "glucose", "hba1c", "creatinine", "alt", "ast", "tsh", "free_t4",
-    "testosterone_total", "vitamin_d", "vitamin_b12", "ferritin", "hs_crp",
-    "hemoglobin", "wbc",
+    "glucose", "hba1c", "creatinine", "alt", "tsh", "free_t4",
+    "testosterone_total", "cortisol_am", "vit_d_25oh", "vitamin_b12",
+    "ferritin", "iron", "hs_crp", "homocysteine", "hemoglobin", "wbc",
 ]
 
 

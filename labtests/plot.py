@@ -77,7 +77,11 @@ def _ref_band(ax, analyte, sex, series_values):
 
 def _grid_figure(ds: Dataset, registry: Registry, panel: str, series_map: dict):
     n = len(series_map)
-    height = min(max(1.15 * n + 1.0, 3.0), 16.0)
+    # WHY capped: a landscape A4 page has only ~18 cm of text height; a taller
+    # figure cannot be placed and pdflatex leaves blank pages. LaTeX scales to
+    # fit on top of this (width+height+keepaspectratio), so keep the cap close
+    # to page height to avoid tiny fonts.
+    height = min(max(0.95 * n + 0.9, 2.8), 7.2)
     fig, axes = plt.subplots(
         n, 1, sharex=True, figsize=(FIG_WIDE_IN, height), squeeze=False
     )
@@ -86,7 +90,10 @@ def _grid_figure(ds: Dataset, registry: Registry, panel: str, series_map: dict):
         fontsize=13,
         fontweight="bold",
     )
-    for ax, (aid, series) in zip(axes[0], series_map.items()):
+    # WHY axes.flat: subplots(n, 1, squeeze=False) has shape (n, 1), so
+    # axes[0] is a one-element ROW -- iterating it would render only the first
+    # subplot. axes.flat yields all n axes in order.
+    for ax, (aid, series) in zip(axes.flat, series_map.items()):
         analyte = registry.get(aid)
         dates = [d for d, _ in series]
         values = [v for _, v in series]
@@ -95,7 +102,10 @@ def _grid_figure(ds: Dataset, registry: Registry, panel: str, series_map: dict):
             ax.plot(dates, values, marker="o", markersize=4, linewidth=1.4, zorder=3)
         else:
             ax.plot(dates, values, marker="o", markersize=4, zorder=3)
-        ax.set_ylabel(f"{analyte.name}\n({analyte.us_unit})", fontsize=8)
+        # WHY title + unit-only label: a long y-label (name + unit) collides
+        # with the y tick numbers at this figure size.
+        ax.set_title(analyte.name, fontsize=9, loc="left")
+        ax.set_ylabel(analyte.us_unit, fontsize=8)
         # Secondary SI axis when the two unit systems actually differ.
         if analyte.us_unit.lower() != analyte.si_unit.lower() and analyte.us_to_si != 1.0:
             f = analyte.us_to_si
@@ -107,7 +117,7 @@ def _grid_figure(ds: Dataset, registry: Registry, panel: str, series_map: dict):
         ax.tick_params(labelsize=7)
     xlim = _global_x(ds)
     if xlim:
-        _style_axis(axes[0][-1], xlim)
+        _style_axis(axes.flat[-1], xlim)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     return fig
 

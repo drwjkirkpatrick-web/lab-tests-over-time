@@ -33,6 +33,12 @@ def test_grid_figures_and_pdf(tmp_path, reg):
     figures, warnings = build_figures(ds, reg, mode="grid")
     assert "Lipids" in figures
     assert warnings == []
+    # REGRESSION: every analyte must have a line on its own subplot (a
+    # zip-over-axes[0] bug once rendered only the first subplot).
+    axes = figures["Lipids"].axes
+    assert len(axes) == 2
+    for ax in axes:
+        assert ax.lines, "subplot has no plotted line"
     paths = save_figures(figures, tmp_path)
     assert paths["Lipids"].exists()
 
@@ -57,6 +63,19 @@ def test_tex_contains_disclaimer_and_charts(tmp_path, reg):
     assert "NOT DIAGNOSTIC" in tex
     assert "includegraphics" in tex
     assert "Synthetic test patient" in tex
+
+
+def test_unicode_units_are_latex_escaped(tmp_path, reg):
+    # WBC reports SI as ×10⁹/L -- pdfTeX must never see raw U+2079.
+    ds = _real_dataset("Synthetic test patient", "M", [
+        {"date": "2024-01-15", "analyte": "wbc", "value": 7.2},
+        {"date": "2024-01-15", "analyte": "hemoglobin", "value": 14.0},
+    ])
+    tex = generate_report(ds, reg, {}, mode="grid")
+    assert "⁹" not in tex
+    assert "µ" not in tex
+    assert r"\textsuperscript{9}" in tex
+    assert r"\textmu{}" in tex
 
 
 @pytest.mark.skipif(shutil.which("pdflatex") is None, reason="pdflatex not installed")
